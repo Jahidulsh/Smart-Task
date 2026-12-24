@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Dashboard - Smart Task</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+<style>
+:root {
+  /* Gradient colors */
+  --grad1: #00c6ff;   /* cyan */
+  --grad2: #ab47bc;   /* purple */
+  --grad3: #ff6ec7;   /* pink */
+
+  /* Text colors */
+  --text-dark: #000000;
+  --text-light: #f0f0f0;
+  --accent: #ff6ec7;
+
+  /* Backgrounds */
+  --body-bg: #12121b;
+  --card-bg: #1f1f2e;
+  --card-shadow: rgba(0, 198, 255, 0.15);
+}
+
+/* BODY */
+body { 
+  font-family: "Segoe UI", Roboto, Arial, sans-serif;
+  margin:0;
+  background: var(--body-bg);
+  color: var(--text-light);
+}
+
+/* HEADER */
+header {
+  background: linear-gradient(135deg, var(--grad1), var(--grad2), var(--grad3));
+  background-size: 300% 300%;
+  background-position: 0% 50%;
+  animation: gradientMove 60s linear infinite;
+  box-shadow: 0 4px 25px rgba(0,198,255,0.3), 0 0 25px rgba(255,110,199,0.2);
+  color: var(--text-light);
+  padding: 20px 40px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  position: sticky;
+  top:0;
+  z-index:10;
+  border-radius:0 0 15px 15px;
+}
+header h1 { margin:0; font-size:28px; font-weight:700; }
+nav a { text-decoration:none; font-weight:600; padding:8px 14px; border-radius:6px; color: var(--text-light); background:#ff3d7f; }
+nav a:hover { opacity:0.9; }
+
+/* BUTTONS */
+.buttons {
+  display:flex; gap:12px; flex-wrap:wrap; margin-bottom:30px;
+}
+.buttons button {
+  padding:12px 16px; border:none; border-radius:10px; cursor:pointer;
+  font-weight:600; background: linear-gradient(135deg, var(--grad1), var(--grad2), var(--grad3));
+  color: var(--text-light); flex:1; min-width:120px;
+  box-shadow:0 4px 15px rgba(0,198,255,0.2);
+  transition:0.3s;
+}
+.buttons button:hover {
+  background: linear-gradient(135deg, var(--grad3), var(--grad2), var(--grad1));
+  transform: translateY(-2px);
+  box-shadow:0 6px 20px rgba(255,110,199,0.3);
+}
+
+/* CARDS */
+.card {
+  background: var(--card-bg); padding:20px; border-radius:12px;
+  box-shadow:0 4px 12px var(--card-shadow); color: var(--text-light);
+}
+.card h3 { margin-top:0; font-size:18px; margin-bottom:12px; color: var(--accent); }
+.card div { color: var(--text-light); font-weight:600; }
+
+/* TABLES */
+table { width:100%; border-collapse:collapse; margin-top:12px; border-radius:8px; overflow:hidden; background: var(--card-bg); color: var(--text-light); }
+th, td { padding:10px; text-align:left; border-bottom:1px solid #333; color: var(--text-light); }
+th { background: #2c2c3c; color: var(--text-light); }
+tr:nth-child(even) { background: #262632; }
+
+/* CANVAS */
+canvas { background: var(--card-bg); border-radius:12px; padding:12px; box-shadow:0 3px 10px rgba(0,0,0,0.1); }
+
+/* CONTAINER */
+.container { padding:24px; max-width:1200px; margin:auto; }
+.section { margin-bottom:40px; }
+.scrollable { max-height:300px; overflow-y:auto; }
+
+/* ANIMATION */
+@keyframes gradientMove {
+  0% { background-position:0% 50%; }
+  50% { background-position:100% 50%; }
+  100% { background-position:0% 50%; }
+}
+
+@media(max-width:600px){
+  .grid{grid-template-columns:1fr}
+  .buttons{flex-direction:column}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Admin Dashboard</h1>
+  <nav>
+    <a href="/logout">Logout</a>
+  </nav>
+</header>
+
+<div class="container">
+  <div class="buttons">
+    <button onclick="showSection('stats')">Statistics</button>
+    <button onclick="showSection('tasks')">Tasks</button>
+    <button onclick="showSection('feedback')">Feedback</button>
+    <button onclick="showSection('users')">Users</button>
+  </div>
+
+  <div id="stats" class="section">
+    <div class="grid" style="display:grid; gap:20px; grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">
+      <div class="card">
+        <h3>Total Users</h3>
+        <div id="total-users" style="font-size:24px;font-weight:700;color:var(--text-light)">0</div>
+      </div>
+      <div class="card">
+        <h3>Total Tasks</h3>
+        <div id="total-tasks" style="font-size:24px;font-weight:700;color:var(--text-light)">0</div>
+      </div>
+      <div class="card">
+        <h3>Completed Tasks</h3>
+        <div id="completed-tasks" style="font-size:24px;font-weight:700;color:var(--text-light)">0</div>
+      </div>
+    </div>
+    <div style="margin-top:30px; max-width:400px;">
+      <canvas id="taskPieChart" height="200" width="200"></canvas>
+    </div>
+  </div>
+
+  <div id="tasks" class="section" style="display:none;">
+    <h2>All Tasks</h2>
+    <div class="scrollable">
+      <table id="tasks-table">
+        <thead><tr><th>ID</th><th>User</th><th>Task</th><th>Datetime</th><th>Status</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div id="feedback" class="section" style="display:none;">
+    <h2>All Feedback</h2>
+    <div class="scrollable">
+      <table id="feedback-table">
+        <thead><tr><th>ID</th><th>User</th><th>Feedback</th><th>Date</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div id="users" class="section" style="display:none;">
+    <h2>All Users</h2>
+    <div class="scrollable">
+      <table id="users-table">
+        <thead><tr><th>ID</th><th>Username</th><th>Admin</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+function showSection(sectionId){
+  ['stats','tasks','feedback','users'].forEach(id=>{
+    document.getElementById(id).style.display = id===sectionId?'block':'none';
+  });
+}
+
+async function loadStatistics(){
+  const users = await axios.get('/admin/users');
+  const tasks = await axios.get('/admin/tasks');
+
+  document.getElementById('total-users').textContent = users.data.length;
+  document.getElementById('total-tasks').textContent = tasks.data.length;
+  const completed = tasks.data.filter(t=>t.status==='completed').length;
+  document.getElementById('completed-tasks').textContent = completed;
+
+  const pending = tasks.data.filter(t=>t.status==='pending').length;
+  const missed = tasks.data.filter(t=>t.status==='missed').length;
+
+  const ctx = document.getElementById('taskPieChart').getContext('2d');
+  new Chart(ctx, {
+    type:'pie',
+    data:{
+      labels:['Pending','Completed','Missed'],
+      datasets:[{
+        data:[pending, completed, missed],
+        backgroundColor:['#00c6ff','#ab47bc','#ff6ec7']
+      }]
+    },
+    options: { plugins:{ legend:{ labels:{ color:'#f0f0f0' } } } }
+  });
+}
+
+async function loadTasks(){
+  const res = await axios.get('/admin/tasks');
+  const tbody = document.querySelector('#tasks-table tbody');
+  tbody.innerHTML='';
+  res.data.forEach(t=>{
+    const tr = document.createElement('tr');
+    tr.innerHTML=`<td>${t.id}</td><td>${t.username}</td><td>${t.task_name}</td><td>${t.task_datetime}</td><td>${t.status}</td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+async function loadFeedback(){
+  const res = await axios.get('/admin/feedback');
+  const tbody = document.querySelector('#feedback-table tbody');
+  tbody.innerHTML='';
+  res.data.forEach(f=>{
+    const tr = document.createElement('tr');
+    tr.innerHTML=`<td>${f.id}</td><td>${f.username}</td><td>${f.feedback_text}</td><td>${f.created_at}</td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+async function loadUsers(){
+  const res = await axios.get('/admin/users');
+  const tbody = document.querySelector('#users-table tbody');
+  tbody.innerHTML='';
+  res.data.forEach(u=>{
+    const tr = document.createElement('tr');
+    tr.innerHTML=`<td>${u.id}</td><td>${u.username}</td><td>${u.is_admin?'Yes':'No'}</td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+// Load data initially
+loadStatistics();
+loadTasks();
+loadFeedback();
+loadUsers();
+</script>
+
+</body>
+</html>

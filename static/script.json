@@ -1,0 +1,54 @@
+document.addEventListener('DOMContentLoaded', loadTasks);
+
+function loadTasks() {
+    fetch('/tasks')
+        .then(response => response.json())
+        .then(tasks => {
+            const taskList = document.getElementById('taskList');
+            taskList.innerHTML = '';
+            tasks.forEach(task => {
+                const li = document.createElement('li');
+                li.textContent = `${task.task_time} - ${task.task_name} [${task.status}] ${task.is_recurring ? '(Recurring)' : ''}`;
+
+                const delBtn = document.createElement('button');
+                delBtn.textContent = 'Delete';
+                delBtn.onclick = () => deleteTask(task.id);
+
+                li.appendChild(delBtn);
+                taskList.appendChild(li);
+            });
+        });
+}
+
+function addTask() {
+    const name = document.getElementById('taskName').value;
+    let time = document.getElementById('taskTime').value;
+    if (time.length === 5) time += ':00';  // add seconds if missing (HH:MM → HH:MM:00)
+    const isRecurring = document.getElementById('isRecurring').checked;
+
+    fetch('/tasks', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+            task_name: name,
+            task_time: time,
+            is_recurring: isRecurring
+        })
+    })
+    .then(res => res.json())
+    .then(() => {
+        loadTasks();
+        document.getElementById('taskName').value = '';
+        document.getElementById('taskTime').value = '';
+        document.getElementById('isRecurring').checked = false;
+    });
+}
+
+function deleteTask(id) {
+    fetch(`/tasks/${id}`, {
+        method: 'DELETE'
+    })
+    .then(res => res.json())
+    .then(() => loadTasks());
+}
+

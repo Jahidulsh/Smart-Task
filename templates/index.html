@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>SmartTask Dashboard</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+:root {
+  --primary: #6b705c;      /* Warm soft olive */
+  --secondary: #ffe8d6;    /* Light warm cream */
+  --bg-light: #f5ebe0;     /* Muted warm beige */
+  --card-bg: #fff;         /* Clean white */
+  --text-light: #4a4a4a;   /* Soft gray */
+  --text-dark: #2e2e2e;
+  --accent: #a5a58d;       /* Gentle olive-gray */
+}
+body {
+  margin: 0;
+  padding: 0;
+  font-size: 1.2rem;
+  color: var(--text-dark);
+  overflow: hidden;
+  position: relative;
+  background: var(--bg-light);
+  font-family: "Segoe UI", Roboto, Arial, sans-serif;
+}
+header {
+  background: linear-gradient(135deg, #ffe8d6, #faf3dd, #e9edc9);
+  box-shadow: 0 4px 20px rgba(150, 120, 80, 0.25);
+  padding: 5px 10px;
+  position: sticky;
+  top: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  z-index: 10;
+  color: #5f4b32;
+  font-size: 1.5rem;
+}
+header h1 {
+  margin: 0;
+  font-size: 5rem;
+  letter-spacing: 3px;
+  color: #5f4b32;
+  font-weight: 600;
+}
+header a {
+  text-decoration: none;
+  color: #6b705c;
+  transition: 0.2s;
+  font-size: 3.2rem;
+}
+header a:hover { color: #4a4a4a; }
+.container {
+  max-width: 1200px;
+  margin: 50px auto;
+  padding: 0 20px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 28px;
+}
+.card {
+  background: var(--card-bg);
+  border-radius: 12px;
+  padding: 24px;
+  box-shadow: 0 1px 6px rgba(0,0,0,0.08);
+  transition: 0.25s ease;
+  cursor: pointer;
+  text-align: center;
+  color: var(--text-light);
+}
+.card:hover {
+  box-shadow: 0 3px 10px rgba(0,0,0,0.12);
+  transform: translateY(-2px);
+}
+.card h3 {
+  margin-top: 0;
+  color: var(--primary);
+  font-size: 1.5rem;
+}
+button {
+  background: var(--primary);
+  color: #fff;
+  border: none;
+  padding: 12px 20px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 500;
+  font-size: 1rem;
+  transition: background 0.25s, transform 0.2s;
+}
+button:hover {
+  background: var(--accent);
+  transform: translateY(-2px);
+}
+.built-in-card { text-align:center; }
+.built-in-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 14px;
+  margin-top: 14px;
+}
+.task-btn {
+  background: #faf3dd;
+  color: var(--text-dark);
+  border: 1px solid #e9edc9;
+  padding: 10px;
+  border-radius: 10px;
+  cursor: pointer;
+  font-weight: 500;
+  font-size: 1rem;
+  transition: 0.25s ease;
+}
+.task-btn:hover { background: #e9edc9; }
+textarea, input, select {
+  width: 100%;
+  padding: 12px;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+  background: #fff;
+  color: var(--text-dark);
+  margin-bottom: 12px;
+  font-size: 1rem;
+  box-sizing: border-box;
+}
+textarea::placeholder, input::placeholder { color: #666; }
+footer {
+  text-align: center;
+  padding: 30px;
+  color: #555;
+  font-size: 1rem;
+  border-top: 1px solid #ddd;
+  background: #faf3dd;
+}
+.hidden { display: none; }
+.profile-info { text-align: left; font-size: 1.1rem; }
+.profile-info p { margin: 8px 0; }
+.profile-form button { margin-right: 10px; font-size: 1rem; padding: 10px 16px; }
+.list-item select { margin-top: 6px; padding: 8px 10px; border-radius: 6px; border: 1px solid #ccc; background: #fff; color: var(--text-dark); cursor: pointer; font-size: 1rem; }
+.stat-item { display: flex; justify-content: space-between; margin: 10px 0; font-weight: 600; color: var(--primary); font-size: 1rem; }
+.slogan-box { grid-column: 1 / -1; background: #faf3dd; border: 1px solid #e9edc9; padding: 20px; border-radius: 10px; text-align: center; font-size: 1.3rem; font-weight: 600; color: var(--primary); }
+.card i { margin-right: 8px; }
+</style>
+</head>
+<body>
+<header>
+  <img id="logoStatic" src="static/logo.png" alt="SmartTask Logo" style="height:100px; width:100px; margin-right:10px;">
+  <h1 style="font-size: 5rem; letter-spacing: 3px; color: var(--primary);">SmartTask</h1>
+  <a href="/logout" style="font-size: 3.2rem; color: var(--primary);">Logout</a>
+</header>
+
+<main class="container" id="mainContainer">
+  <div class="slogan-box">Organize Your Day Efficiently, Track Every Task, and Achieve More with SmartTask!</div>
+
+  <div class="card" onclick="showTasksPage()">
+    <h3><i>📝</i>Tasks</h3>
+    <p>Manage your tasks</p>
+  </div>
+  <div class="card" onclick="showFeedbackPage()">
+    <h3><i>💬</i>Feedback</h3>
+    <p>Give and see feedback</p>
+  </div>
+  <div class="card" onclick="showProfilePage()">
+    <h3><i>👤</i>User Profile</h3>
+    <p>View your account info</p>
+  </div>
+  <div class="card" onclick="showTaskStats()">
+    <h3><i>📊</i>Task Stats</h3>
+    <p>Summary of your tasks</p>
+    <div id="taskStats" class="hidden">
+      <div class="stat-item"><span>Pending:</span> <span id="statPending">0</span></div>
+      <div class="stat-item"><span>Completed:</span> <span id="statCompleted">0</span></div>
+      <div class="stat-item"><span>Missed:</span> <span id="statMissed">0</span></div>
+    </div>
+  </div>
+  <div class="card" onclick="showAboutUs()">
+    <h3><i>🌟</i>About Us</h3>
+    <p>Learn more about SmartTask</p>
+  </div>
+</main>
+
+<!-- About Us Page -->
+<div class="container hidden" id="aboutUsPage">
+  <div class="card">
+    <h3>🌟 About SmartTask</h3>
+    <p>SmartTask helps you organize your day and manage tasks efficiently. Create, track, and complete tasks with ease, including recurring tasks and progress insights.</p>
+    <p>Contact us: <a href="mailto:Smarttask@gmail.com" style="color:var(--primary);">Smarttask@gmail.com</a> or call 0112424542 for support.</p>
+  </div>
+  <button onclick="backToDashboard()">Back</button>
+</div>
+
+<!-- Task Page -->
+<div class="container hidden" id="taskPage">
+  <div class="card" onclick="showAddTask()">
+    <h3>Add Task</h3>
+    <p>Create a new task</p>
+  </div>
+  <div class="card" onclick="showAllTasks()">
+    <h3>Show All Tasks</h3>
+    <p>View tasks & update status</p>
+  </div>
+  <button onclick="backToDashboard()">Back</button>
+</div>
+
+<!-- Add Task Form -->
+<div class="container hidden" id="addTaskForm">
+  <div class="card">
+    <h3>Create Task</h3>
+    <input type="text" id="taskName" placeholder="Task name">
+    <input type="datetime-local" id="taskDateTime">
+    <select id="taskRecurring">
+      <option value="false">One-time</option>
+      <option value="true">Recurring</option>
+    </select>
+    <select id="taskStatus">
+      <option value="pending">Pending</option>
+      <option value="completed">Completed</option>
+      <option value="missed">Missed</option>
+    </select>
+    <button onclick="addTask()">Add Task</button>
+  </div>
+  <div class="card built-in-card">
+    <h3>Built-in Tasks</h3>
+    <p>Quickly add a predefined task</p>
+    <div class="built-in-grid">
+      <button class="task-btn" onclick="addBuiltInTask('Morning Exercise')">🏃‍♂️ Morning Exercise</button>
+      <button class="task-btn" onclick="addBuiltInTask('Read a Book')">📖 Read a Book</button>
+      <button class="task-btn" onclick="addBuiltInTask('Drink Water')">💧 Drink Water</button>
+      <button class="task-btn" onclick="addBuiltInTask('Meditation')">🧘 Meditation</button>
+      <button class="task-btn" onclick="addBuiltInTask('Sleep Reminder')">😴 Sleep Reminder</button>
+      <button class="task-btn" onclick="addNamazTask('Fajr')">🕌 Fajr</button>
+      <button class="task-btn" onclick="addNamazTask('Dhuhr')">🕌 Dhuhr</button>
+      <button class="task-btn" onclick="addNamazTask('Asr')">🕌 Asr</button>
+      <button class="task-btn" onclick="addNamazTask('Maghrib')">🕌 Maghrib</button>
+      <button class="task-btn" onclick="addNamazTask('Isha')">🕌 Isha</button>
+    </div>
+  </div>
+  <button onclick="showTasksPage()">Back</button>
+</div>
+
+<!-- Show All Tasks -->
+<div class="container hidden" id="showTasks">
+  <button onclick="refreshTasks()">Refresh Tasks</button>
+  <div id="allTasksList" style="margin-top:12px;"></div>
+  <button onclick="showTasksPage()">Back</button>
+</div>
+
+<!-- Feedback Page -->
+<div class="container hidden" id="feedbackPage">
+  <div class="card" onclick="showAddFeedback()">
+    <h3>Submit Feedback</h3>
+    <p>Give your feedback</p>
+  </div>
+  <div class="card" onclick="showAllFeedback()">
+    <h3>Show All Feedback</h3>
+    <p>View all feedback</p>
+  </div>
+  <button onclick="backToDashboard()">Back</button>
+</div>
+
+<!-- Add Feedback -->
+<div class="container hidden" id="addFeedbackForm">
+  <div class="card">
+    <textarea id="feedbackText" rows="4" placeholder="Your feedback..."></textarea>
+    <button onclick="addFeedback()">Submit</button>
+  </div>
+  <button onclick="showFeedbackPage()">Back</button>
+</div>
+
+<!-- Show Feedback -->
+<div class="container hidden" id="showFeedback">
+  <button onclick="refreshFeedback()">Refresh Feedback</button>
+  <div id="allFeedbackList" style="margin-top:12px;"></div>
+  <button onclick="showFeedbackPage()">Back</button>
+</div>
+
+<!-- User Profile Page -->
+<div class="container hidden" id="profilePage">
+  <div class="card profile-info">
+    <h3>User Profile</h3>
+    <p><strong>Username:</strong> <span id="profileUsername"></span></p>
+    
+    <div id="profileView">
+      <p><strong>Email:</strong> <span id="profileEmailView"></span></p>
+      <p><strong>Date of Birth:</strong> <span id="profileDobView"></span></p>
+      <p><strong>Age:</strong> <span id="profileAgeView"></span></p>
+      <button onclick="enableProfileEdit()">Edit Profile</button>
+    </div>
+
+    <form class="profile-form hidden" id="profileForm" onsubmit="updateProfile(event)">
+      <input type="email" id="profileEmail" placeholder="Email">
+      <input type="date" id="profileDob" placeholder="Date of Birth">
+      <input type="number" id="profileAge" placeholder="Age" min="1" max="120">
+      <button type="submit">Save</button>
+      <button type="button" onclick="cancelProfileEdit()">Cancel</button>
+    </form>
+  </div>
+  <button onclick="backToDashboard()">Back</button>
+</div>
+
+<footer>© 2025 SmartTask</footer>
+
+<script>
+// --- JavaScript Functions (all original functions with fetch for tasks, feedback, profile) ---
+function hideAll(){['mainContainer','taskPage','addTaskForm','showTasks','feedbackPage','addFeedbackForm','showFeedback','profilePage','aboutUsPage'].forEach(id=>document.getElementById(id).classList.add('hidden'));document.getElementById('taskStats').classList.add('hidden');}
+function backToDashboard(){ hideAll(); document.getElementById('mainContainer').classList.remove('hidden'); }
+function showTasksPage(){ hideAll(); document.getElementById('taskPage').classList.remove('hidden'); }
+function showFeedbackPage(){ hideAll(); document.getElementById('feedbackPage').classList.remove('hidden'); }
+function showAddTask(){ hideAll(); document.getElementById('addTaskForm').classList.remove('hidden'); }
+function showAllTasks(){ hideAll(); document.getElementById('showTasks').classList.remove('hidden'); refreshTasks(); }
+function showAddFeedback(){ hideAll(); document.getElementById('addFeedbackForm').classList.remove('hidden'); }
+function showAllFeedback(){ hideAll(); document.getElementById('showFeedback').classList.remove('hidden'); refreshFeedback(); }
+function showProfilePage(){ hideAll(); document.getElementById('profilePage').classList.remove('hidden'); fetchProfile(); }
+function showAboutUs(){ hideAll(); document.getElementById('aboutUsPage').classList.remove('hidden'); }
+
+function addTask(){const t=document.getElementById('taskName').value.trim(); const dt=document.getElementById('taskDateTime').value; const r=document.getElementById('taskRecurring').value==='true'; const s=document.getElementById('taskStatus').value; if(!t||!dt){alert('Fill all fields');return;} fetch('/tasks',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({task_name:t,task_datetime:dt,is_recurring:r,status:s})}).then(res=>res.json()).then(d=>alert(d.message||d.error)).catch(()=>alert('Error adding task')); }
+function addBuiltInTask(name){ const now=new Date().toISOString().slice(0,16); fetch('/tasks',{method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({task_name:name, task_datetime:now,status:'pending',is_recurring:false})}).then(res=>res.json()).then(d=>alert(d.message||d.error)).catch(()=>alert('Error adding built-in task'));}
+function addNamazTask(name){ let time = prompt(`Enter time for ${name} (YYYY-MM-DDTHH:MM)`, new Date().toISOString().slice(0,16)); if(!time) return; fetch('/tasks',{method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({task_name: name, task_datetime: time, status: 'pending', is_recurring: true})}).then(res=>res.json()).then(d=>alert(d.message || d.error)).catch(()=>alert('Error adding Namaz task'));}
+function refreshTasks() { fetch('/tasks').then(res => res.json()).then(tasks => { const c = document.getElementById('allTasksList'); c.innerHTML = ''; tasks.forEach(task => { const div = document.createElement('div'); div.className = 'list-item'; div.style.marginBottom = '10px'; div.innerHTML = `<strong>${task.task_name}</strong> <small>${task.task_datetime}</small><br><select onchange=\"updateTaskStatus(${task.id}, this.value)\"><option value=\"pending\" ${task.status==='pending'?'selected':''}>Pending</option><option value=\"completed\" ${task.status==='completed'?'selected':''}>Completed</option><option value=\"missed\" ${task.status==='missed'?'selected':''}>Missed</option></select><button onclick=\"deleteTask(${task.id})\" style=\"margin-left:8px;background:#ff4d4d;color:white;padding:4px 8px;border-radius:6px;border:none;cursor:pointer;\">Delete</button>`; c.appendChild(div); }); }).catch(() => alert('Error fetching tasks')); }
+function deleteTask(id){if(!confirm('Are you sure you want to delete this task?')) return; fetch(`/tasks/${id}`, { method: 'DELETE' }).then(res => res.json()).then(d => { alert(d.message || d.error); refreshTasks(); showTaskStats(); }).catch(()=>alert('Error deleting task'));}
+function updateTaskStatus(id,s){fetch(`/tasks/${id}`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({task_name:'Updated', task_datetime:'2025-01-01T00:00', status:s,is_recurring:false})}).then(()=>refreshTasks()).catch(()=>alert('Error updating status'));}
+
+function addFeedback(){const f=document.getElementById('feedbackText').value.trim(); if(!f){alert('Feedback cannot be empty');return;} fetch('/feedback',{method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({feedback:f})}).then(res=>res.json()).then(d=>alert(d.message||d.error)).catch(()=>alert('Error submitting feedback'));}
+function refreshFeedback() { fetch('/feedback/all').then(res => res.json()).then(fb => { const c = document.getElementById('allFeedbackList'); c.innerHTML = ''; fb.forEach(f => { const div = document.createElement('div'); div.className = 'list-item'; div.style.marginBottom = '8px'; div.innerHTML = `<strong>${f.username}</strong>: ${f.feedback_text} <br><small>${f.created_at || ''}</small><button onclick="deleteFeedback(${f.id})" style="margin-left:8px;background:#ff4d4d;color:white;padding:4px 8px;border-radius:6px;border:none;cursor:pointer;">Delete</button>`; c.appendChild(div); }); }).catch(() => alert('Error fetching feedback')); }
+function deleteFeedback(id){if(!confirm('Are you sure you want to delete this feedback?')) return; fetch(`/feedback/${id}`, { method: 'DELETE' }).then(res => res.json()).then(d => { alert(d.message || d.error); refreshFeedback(); }).catch(()=>alert('Error deleting feedback'));}
+
+function fetchProfile(){fetch('/user/profile').then(res=>res.json()).then(data=>{if(data.error){alert(data.error);return;} document.getElementById('profileUsername').textContent=data.username||'-';document.getElementById('profileEmailView').textContent=data.email||'-';document.getElementById('profileDobView').textContent=data.date_of_birth||'-';document.getElementById('profileAgeView').textContent=data.age||'-';document.getElementById('profileEmail').value=data.email||'';document.getElementById('profileDob').value=data.date_of_birth||'';document.getElementById('profileAge').value=data.age||'';}).catch(()=>alert('Error fetching profile'));}
+function enableProfileEdit(){document.getElementById('profileView').classList.add('hidden');document.getElementById('profileForm').classList.remove('hidden');}
+function cancelProfileEdit(){document.getElementById('profileForm').classList.add('hidden');document.getElementById('profileView').classList.remove('hidden');}
+function updateProfile(e){e.preventDefault();const email=document.getElementById('profileEmail').value; const dob=document.getElementById('profileDob').value; const age=document.getElementById('profileAge').value; fetch('/user/profile/update',{method:'POST',headers:{'Content-Type':'application/json'},body: JSON.stringify({ email, date_of_birth: dob, age })}).then(res=>res.json()).then(data=>{if(data.error){alert(data.error);} else{alert(data.message); cancelProfileEdit(); fetchProfile();}}).catch(()=>alert('Error updating profile'));}
+
+function showTaskStats() {
+    hideAll();
+    document.getElementById('mainContainer').classList.remove('hidden');
+    const statsDiv = document.getElementById('taskStats');
+    statsDiv.classList.remove('hidden');
+    fetch('/tasks').then(res => res.json()).then(tasks => {
+        let pending = 0, completed = 0, missed = 0;
+        tasks.forEach(task => {
+            if (!task.status) return;
+            switch(task.status.toLowerCase()) { case 'pending': pending++; break; case 'completed': completed++; break; case 'missed': missed++; break; }
+        });
+        document.getElementById('statPending').textContent = pending;
+        document.getElementById('statCompleted').textContent = completed;
+        document.getElementById('statMissed').textContent = missed;
+    }).catch(()=>alert('Error fetching task stats'));
+}
+</script>
+</body>
+</html>
