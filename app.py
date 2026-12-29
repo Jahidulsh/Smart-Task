@@ -4,16 +4,21 @@ from apscheduler.schedulers.background import BackgroundScheduler
 from werkzeug.security import generate_password_hash, check_password_hash
 from datetime import datetime
 from functools import wraps
+import os
+
+from dotenv import load_dotenv
+
+load_dotenv()  # read settings from the .env file
 
 app = Flask(__name__)
-app.secret_key = 'your-secret-key'
+app.secret_key = os.environ.get('SECRET_KEY') or os.urandom(32)
 
 # --- MySQL config (XAMPP default) ---
-app.config['MYSQL_HOST'] = 'localhost'
-app.config['MYSQL_USER'] = 'root'
-app.config['MYSQL_PASSWORD'] = ''  # default empty for XAMPP
-app.config['MYSQL_DB'] = 'smarttask_db'
-app.config['MYSQL_PORT'] = 3306
+app.config['MYSQL_HOST'] = os.environ.get('MYSQL_HOST', 'localhost')
+app.config['MYSQL_USER'] = os.environ.get('MYSQL_USER', 'root')
+app.config['MYSQL_PASSWORD'] = os.environ.get('MYSQL_PASSWORD', '')  # empty by default in XAMPP
+app.config['MYSQL_DB'] = os.environ.get('MYSQL_DB', 'smarttask_db')
+app.config['MYSQL_PORT'] = int(os.environ.get('MYSQL_PORT', '3306'))
 
 mysql = MySQL(app)
 VALID_STATUSES = ['pending', 'missed', 'completed']
@@ -70,10 +75,15 @@ def ensure_admin_user():
         cur.execute("SELECT id FROM users WHERE is_admin=TRUE LIMIT 1")
         admin = cur.fetchone()
         if not admin:
-            password_hash = generate_password_hash("admin123")  # default admin password
+            admin_password = os.environ.get('ADMIN_PASSWORD')
+            if not admin_password:
+                print("[Setup] No admin account yet. Set ADMIN_PASSWORD in .env and restart.")
+                cur.close()
+                return
+            password_hash = generate_password_hash(admin_password)
             cur.execute("INSERT INTO users (username, password_hash, is_admin) VALUES (%s, %s, TRUE)", ("admin", password_hash))
             mysql.connection.commit()
-            print("[Setup] Admin user created: username=admin, password=admin123")
+            print("[Setup] Admin user created: username=admin")
         cur.close()
 
 # --- Routes ---
@@ -382,4 +392,4 @@ def admin_users():
 if __name__ == '__main__':
     with app.app_context():
         ensure_admin_user()
-    app.run(debug=True)
+    app.run(debug=os.environ.get('FLASK_DEBUG') == '1')
