@@ -1,3 +1,5 @@
+<a href="https://jahidulsh.github.io/#smart-task"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/desk-dark.webp"><img src="docs/desk-light.webp" alt="A notebook with a task list, a pencil and a desk bell" width="100%"></picture></a>
+
 # Smart-Task
 
 A task manager web app. Users sign up, plan their tasks and see each task as pending, missed or completed. Admins manage users, tasks and feedback from their own dashboard.
