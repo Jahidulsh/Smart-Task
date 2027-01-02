@@ -118,8 +118,9 @@
     });
 
     if (res.ok) {
-      if(isAdmin) window.location.href = '/admin/dashboard';
-      else window.location.href = '/';
+      const data = await res.json();
+      if (isAdmin && data.redirect !== '/admin/dashboard') alert('This is not an admin account. Opening your own page.');
+      window.location.href = data.redirect || '/';
     } else {
       const data = await res.json();
       alert(data.error || 'Login failed.');

@@ -1,5 +1,6 @@
 from flask import Flask, request, jsonify, render_template, session, redirect, url_for, abort
 from flask_mysqldb import MySQL
+from MySQLdb import IntegrityError
 from apscheduler.schedulers.background import BackgroundScheduler
 from werkzeug.security import generate_password_hash, check_password_hash
 from datetime import datetime
@@ -105,6 +106,8 @@ def login():
         data = request.get_json()
         username = data.get('username')
         password = data.get('password')
+        if not username or not password:
+            return jsonify({'error': 'Invalid credentials'}), 401
 
         cur = mysql.connection.cursor()
         cur.execute("SELECT id, password_hash, is_admin FROM users WHERE username=%s", (username,))
@@ -135,8 +138,10 @@ def signup():
         mysql.connection.commit()
         cur.close()
         return jsonify({'message': 'Signup successful'}), 201
-    except Exception as e:
-        return jsonify({'error': str(e)}), 500
+    except IntegrityError:
+        return jsonify({'error': 'This user name is already taken'}), 409
+    except Exception:
+        return jsonify({'error': 'Could not create the account'}), 500
 
 @app.route('/logout')
 def logout():
@@ -243,7 +248,7 @@ def feedback():
     if 'user_id' not in session:
         return jsonify({'error': 'Unauthorized'}), 401
     data = request.get_json()
-    feedback_text = data.get('feedback', '').strip()
+    feedback_text = (data.get('feedback') or '').strip()
     if not feedback_text:
         return jsonify({'error': 'Feedback cannot be empty'}), 400
     try:
@@ -252,7 +257,7 @@ def feedback():
         mysql.connection.commit()
         cur.close()
         return jsonify({'message': 'Feedback saved'}), 201
-    except Exception as e:
+    except Exception:
         return jsonify({'error': 'Database error'}), 500
 
 @app.route('/feedback/all', methods=['GET'])
@@ -275,6 +280,8 @@ def delete_feedback(feedback_id):
     try:
         cur.execute("DELETE FROM feedback WHERE id=%s AND user_id=%s", (feedback_id, session['user_id']))
         mysql.connection.commit()
+        if not cur.rowcount:
+            return jsonify({'error': 'You can delete only your own feedback'}), 403
         return jsonify({'message': 'Feedback deleted'})
     except Exception as e:
         return jsonify({'error': str(e)}), 500
@@ -307,13 +314,17 @@ def update_profile():
     if 'user_id' not in session:
         return jsonify({'error': 'Unauthorized'}), 401
     data = request.get_json()
-    email = data.get('email')
+    email = data.get('email') or None
     date_of_birth = data.get('date_of_birth')
     age = data.get('age')
     try:
         dob = datetime.strptime(date_of_birth, "%Y-%m-%d") if date_of_birth else None
     except ValueError:
         return jsonify({'error': 'Invalid date format'}), 400
+    try:
+        age = int(age) if age not in (None, '') else None
+    except (TypeError, ValueError):
+        return jsonify({'error': 'Age must be a number'}), 400
     cur = mysql.connection.cursor()
     try:
         cur.execute("UPDATE users SET email=%s, date_of_birth=%s, age=%s WHERE id=%s", (email, dob, age, session['user_id']))
@@ -344,7 +355,14 @@ def admin_tasks():
         task_datetime_str = data.get('task_datetime')
         status = data.get('status')
         try:
-            task_datetime = datetime.strptime(task_datetime_str, "%Y-%m-%dT%H:%M")
+            task_datetime = datetime.strptime(task_datetime_str or '', "%Y-%m-%dT%H:%M")
+        except ValueError:
+            cur.close()
+            return jsonify({'error': 'Invalid datetime format'}), 400
+        if not task_name or status not in VALID_STATUSES:
+            cur.close()
+            return jsonify({'error': 'Invalid name or status'}), 400
+        try:
             cur.execute("UPDATE tasks SET task_name=%s, task_datetime=%s, status=%s WHERE id=%s", (task_name, task_datetime, status, task_id))
             mysql.connection.commit()
             return jsonify({'message': 'Task updated'})
@@ -381,6 +399,9 @@ def admin_users():
         return jsonify([{'id': u[0], 'username': u[1], 'is_admin': u[2]} for u in users])
     if request.method == 'DELETE':
         user_id = request.args.get('id')
+        if user_id == str(session['user_id']):
+            cur.close()
+            return jsonify({'error': 'You cannot delete your own admin account'}), 400
         try:
             cur.execute("DELETE FROM users WHERE id=%s", (user_id,))
             mysql.connection.commit()

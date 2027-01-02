@@ -174,6 +174,8 @@ canvas { background: var(--card-bg); border-radius:12px; padding:12px; box-shado
 </div>
 
 <script>
+// Text from users is shown as text, never as HTML
+const esc = (v) => String(v ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 function showSection(sectionId){
   ['stats','tasks','feedback','users'].forEach(id=>{
     document.getElementById(id).style.display = id===sectionId?'block':'none';
@@ -212,7 +214,7 @@ async function loadTasks(){
   tbody.innerHTML='';
   res.data.forEach(t=>{
     const tr = document.createElement('tr');
-    tr.innerHTML=`<td>${t.id}</td><td>${t.username}</td><td>${t.task_name}</td><td>${t.task_datetime}</td><td>${t.status}</td>`;
+    tr.innerHTML=`<td>${t.id}</td><td>${esc(t.username)}</td><td>${esc(t.task_name)}</td><td>${t.task_datetime}</td><td>${t.status}</td>`;
     tbody.appendChild(tr);
   });
 }
@@ -223,7 +225,7 @@ async function loadFeedback(){
   tbody.innerHTML='';
   res.data.forEach(f=>{
     const tr = document.createElement('tr');
-    tr.innerHTML=`<td>${f.id}</td><td>${f.username}</td><td>${f.feedback_text}</td><td>${f.created_at}</td>`;
+    tr.innerHTML=`<td>${f.id}</td><td>${esc(f.username)}</td><td>${esc(f.feedback_text)}</td><td>${f.created_at}</td>`;
     tbody.appendChild(tr);
   });
 }
@@ -234,7 +236,7 @@ async function loadUsers(){
   tbody.innerHTML='';
   res.data.forEach(u=>{
     const tr = document.createElement('tr');
-    tr.innerHTML=`<td>${u.id}</td><td>${u.username}</td><td>${u.is_admin?'Yes':'No'}</td>`;
+    tr.innerHTML=`<td>${u.id}</td><td>${esc(u.username)}</td><td>${u.is_admin?'Yes':'No'}</td>`;
     tbody.appendChild(tr);
   });
 }
